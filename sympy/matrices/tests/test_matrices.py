@@ -2460,6 +2460,13 @@ def test_issue_11944():
     assert Matrix.hstack(AIm, A) == Matrix([[1, 1]])
     assert Matrix.vstack(AIm, A) == Matrix([[1], [1]])
 
+def test_issue_13031():
+    M1 = Matrix.zeros(0, 0)
+    M2 = Matrix.zeros(0, 1)
+    M3 = Matrix.zeros(0, 2)
+    M4 = Matrix.zeros(0, 3)
+    assert Matrix.hstack(M1, M2, M3, M4).shape == (0, 6)
+
 def test_cross():
     a = [1, 2, 3]
     b = [3, 4, 5]

@@ -587,3 +587,18 @@ def test_hermitian():
     assert a.is_hermitian is None
     a[0, 1] = a[1, 0]*I
     assert a.is_hermitian is False
+
+
+def test_issue_13031():
+    # hstack and vstack with zero-row/col matrices
+    M1 = SparseMatrix.zeros(0, 0)
+    M2 = SparseMatrix.zeros(0, 1)
+    M3 = SparseMatrix.zeros(0, 2)
+    M4 = SparseMatrix.zeros(0, 3)
+    assert SparseMatrix.hstack(M1, M2, M3, M4).shape == (0, 6)
+
+    M1 = SparseMatrix.zeros(0, 0)
+    M2 = SparseMatrix.zeros(1, 0)
+    M3 = SparseMatrix.zeros(2, 0)
+    M4 = SparseMatrix.zeros(3, 0)
+    assert SparseMatrix.vstack(M1, M2, M3, M4).shape == (6, 0)
