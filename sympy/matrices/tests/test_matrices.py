@@ -2454,6 +2454,43 @@ def test_issue_5320():
         [0, 1, 0, 2]
     ])
 
+def test_issue_13031():
+    # hstack with zero-row matrices should sum column counts
+    M1 = Matrix.zeros(0, 0)
+    M2 = Matrix.zeros(0, 1)
+    M3 = Matrix.zeros(0, 2)
+    M4 = Matrix.zeros(0, 3)
+    assert Matrix.hstack(M1, M2, M3, M4).shape == (0, 6)
+    assert Matrix.hstack(M1, M2).shape == (0, 1)
+    assert Matrix.hstack(M3, M4).shape == (0, 5)
+    assert Matrix.hstack(M1, M1).shape == (0, 0)
+    # vstack with zero-column matrices should sum row counts
+    N1 = Matrix.zeros(0, 0)
+    N2 = Matrix.zeros(1, 0)
+    N3 = Matrix.zeros(2, 0)
+    N4 = Matrix.zeros(3, 0)
+    assert Matrix.vstack(N1, N2, N3, N4).shape == (6, 0)
+    assert Matrix.vstack(N1, N2).shape == (1, 0)
+    assert Matrix.vstack(N3, N4).shape == (5, 0)
+    # non-degenerate case still works
+    assert Matrix.hstack(Matrix.zeros(1, 0), Matrix.zeros(1, 1),
+                         Matrix.zeros(1, 2), Matrix.zeros(1, 3)).shape == (1, 6)
+    # single matrix
+    assert Matrix.hstack(M3).shape == (0, 2)
+    assert Matrix.vstack(N3).shape == (2, 0)
+    # SparseMatrix
+    S1 = SparseMatrix.zeros(0, 0)
+    S2 = SparseMatrix.zeros(0, 1)
+    S3 = SparseMatrix.zeros(0, 2)
+    S4 = SparseMatrix.zeros(0, 3)
+    assert SparseMatrix.hstack(S1, S2, S3, S4).shape == (0, 6)
+    T1 = SparseMatrix.zeros(0, 0)
+    T2 = SparseMatrix.zeros(1, 0)
+    T3 = SparseMatrix.zeros(2, 0)
+    T4 = SparseMatrix.zeros(3, 0)
+    assert SparseMatrix.vstack(T1, T2, T3, T4).shape == (6, 0)
+
+
 def test_issue_11944():
     A = Matrix([[1]])
     AIm = sympify(A)
