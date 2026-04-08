@@ -249,6 +249,36 @@ def test_vstack():
     raises(ShapeError, lambda: m.vstack(m, m2))
     assert Matrix.vstack() == Matrix()
 
+    # test regression #12938 - vstack with zero-column matrices
+    M1 = Matrix.zeros(0, 0)
+    M2 = Matrix.zeros(1, 0)
+    M3 = Matrix.zeros(2, 0)
+    M4 = Matrix.zeros(3, 0)
+    m = ShapingOnlyMatrix.vstack(M1, M2, M3, M4)
+    assert m.rows == 6 and m.cols == 0
+
+
+def test_hstack_vstack_zero_dims():
+    """Test edge cases for hstack/vstack with zero-row/column matrices."""
+    # hstack with all zero-row matrices
+    assert Matrix.hstack(Matrix.zeros(0, 0), Matrix.zeros(0, 0)).shape == (0, 0)
+    assert Matrix.hstack(Matrix.zeros(0, 0), Matrix.zeros(0, 3)).shape == (0, 3)
+    assert Matrix.hstack(Matrix.zeros(0, 2), Matrix.zeros(0, 3)).shape == (0, 5)
+    assert Matrix.hstack(Matrix.zeros(0, 0), Matrix.zeros(0, 1), Matrix.zeros(0, 2), Matrix.zeros(0, 3)).shape == (0, 6)
+
+    # vstack with all zero-column matrices
+    assert Matrix.vstack(Matrix.zeros(0, 0), Matrix.zeros(1, 0)).shape == (1, 0)
+    assert Matrix.vstack(Matrix.zeros(2, 0), Matrix.zeros(3, 0)).shape == (5, 0)
+
+    # hstack with a single matrix
+    assert Matrix.hstack(Matrix.zeros(2, 3)).shape == (2, 3)
+
+    # vstack with a single matrix
+    assert Matrix.vstack(Matrix.zeros(2, 3)).shape == (2, 3)
+
+    # Ensure existing non-degenerate cases still work
+    assert Matrix.hstack(Matrix.zeros(1, 0), Matrix.zeros(1, 1), Matrix.zeros(1, 2), Matrix.zeros(1, 3)).shape == (1, 6)
+    assert Matrix.vstack(Matrix.zeros(1, 1), Matrix.zeros(2, 1), Matrix.zeros(3, 1)).shape == (6, 1)
 
 # PropertiesOnlyMatrix tests
 def test_atoms():

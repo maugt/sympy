@@ -378,7 +378,19 @@ class MatrixShaping(MatrixRequired):
             return cls._new()
 
         kls = type(args[0])
-        return reduce(kls.row_join, args)
+
+        # Determine the number of rows from any matrix with rows > 0
+        nrows = args[0].rows
+        for arg in args:
+            if arg.rows > 0:
+                nrows = arg.rows
+                break
+
+        # Create an initial accumulator with the correct row count and zero columns
+        # This ensures all column counts are properly accumulated, even when
+        # the first matrix has zero rows.
+        accumulator = kls.zeros(nrows, 0)
+        return reduce(kls.row_join, args, accumulator)
 
     def reshape(self, rows, cols):
         """Reshape the matrix. Total number of elements must remain the same.
@@ -601,7 +613,19 @@ class MatrixShaping(MatrixRequired):
             return cls._new()
 
         kls = type(args[0])
-        return reduce(kls.col_join, args)
+
+        # Determine the number of columns from any matrix with cols > 0
+        ncols = args[0].cols
+        for arg in args:
+            if arg.cols > 0:
+                ncols = arg.cols
+                break
+
+        # Create an initial accumulator with the correct column count and zero rows
+        # This ensures all row counts are properly accumulated, even when
+        # the first matrix has zero columns.
+        accumulator = kls.zeros(0, ncols)
+        return reduce(kls.col_join, args, accumulator)
 
 
 class MatrixSpecial(MatrixRequired):
