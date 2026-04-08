@@ -587,3 +587,28 @@ def test_hermitian():
     assert a.is_hermitian is None
     a[0, 1] = a[1, 0]*I
     assert a.is_hermitian is False
+
+def test_sparse_hstack_vstack_zeros():
+    # Regression for issue #13031 — zero-row hstack
+    M1 = SparseMatrix.zeros(0, 0)
+    M2 = SparseMatrix.zeros(0, 1)
+    M3 = SparseMatrix.zeros(0, 2)
+    M4 = SparseMatrix.zeros(0, 3)
+    # Postcondition: cols of hstack == sum of cols of inputs
+    assert SparseMatrix.hstack(M1, M2, M3, M4).shape == (0, sum(m.cols for m in [M1,M2,M3,M4]))
+    # Degenerate: single matrix
+    assert SparseMatrix.hstack(M2).shape == (0, 1)
+
+    # Regression for vstack symmetric case
+    V1 = SparseMatrix.zeros(0, 0)
+    V2 = SparseMatrix.zeros(1, 0)
+    V3 = SparseMatrix.zeros(2, 0)
+    V4 = SparseMatrix.zeros(3, 0)
+    assert SparseMatrix.vstack(V1, V2, V3, V4).shape == (sum(m.rows for m in [V1,V2,V3,V4]), 0)
+
+    # Non-zero-row case must be unaffected
+    A1 = SparseMatrix.zeros(1, 0)
+    A2 = SparseMatrix.zeros(1, 1)
+    A3 = SparseMatrix.zeros(1, 2)
+    A4 = SparseMatrix.zeros(1, 3)
+    assert SparseMatrix.hstack(A1, A2, A3, A4).shape == (1, sum(m.cols for m in [A1,A2,A3,A4]))
