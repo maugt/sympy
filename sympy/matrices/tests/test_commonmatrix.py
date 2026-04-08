@@ -249,6 +249,14 @@ def test_vstack():
     raises(ShapeError, lambda: m.vstack(m, m2))
     assert Matrix.vstack() == Matrix()
 
+    # test regression #13031 - symmetric to hstack with 0-row matrices
+    M1 = Matrix.zeros(0, 0)
+    M2 = Matrix.zeros(1, 0)
+    M3 = Matrix.zeros(2, 0)
+    M4 = Matrix.zeros(3, 0)
+    m = ShapingOnlyMatrix.vstack(M1, M2, M3, M4)
+    assert m.rows == 6 and m.cols == 0
+
 
 # PropertiesOnlyMatrix tests
 def test_atoms():

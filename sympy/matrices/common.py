@@ -242,6 +242,8 @@ class MatrixShaping(MatrixRequired):
         # A null matrix can always be stacked (see  #10770)
         if self.rows == 0 and self.cols != other.cols:
             return self._new(0, other.cols, []).col_join(other)
+        if other.rows == 0 and self.cols != other.cols:
+            return self.col_join(other._new(0, self.cols, []))
 
         if self.cols != other.cols:
             raise ShapeError(
@@ -478,6 +480,8 @@ class MatrixShaping(MatrixRequired):
         # A null matrix can always be stacked (see  #10770)
         if self.cols == 0 and self.rows != other.rows:
             return self._new(other.rows, 0, []).row_join(other)
+        if other.cols == 0 and self.rows != other.rows:
+            return self.row_join(other._new(self.rows, 0, []))
 
         if self.rows != other.rows:
             raise ShapeError(
